@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rumo — copiloto de carreira</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="15" fill="none" stroke="var(--blue)" stroke-width="2.4"/>
+        <path d="M17 6 L21 17 L17 28 L13 17 Z" fill="var(--lilac)"/>
+        <path d="M17 6 L21 17 L13 17 Z" fill="var(--blue)"/>
+      </svg>
+      <h1>Rumo</h1>
+      <span class="badge" id="iaBadge" hidden></span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-v="vagas" aria-selected="true">Vagas</button>
+      <button role="tab" data-v="perfil" aria-selected="false">Meu perfil</button>
+      <button role="tab" data-v="entrevista" aria-selected="false">Simular entrevista</button>
+      <button role="tab" data-v="painel" aria-selected="false">Painel</button>
+    </nav>
+  </header>
+
+  <div class="reminder" id="reminder"></div>
+
+  <!-- VAGAS -->
+  <section class="view on" id="v-vagas">
+    <div class="view-head">
+      <div><h2>Suas candidaturas</h2><p>Arraste os cards entre as colunas ou abra um card para mudar a etapa.</p></div>
+      <button class="btn" id="btnNova">+ Adicionar vaga</button>
+    </div>
+    <div class="empty-board" id="emptyBoard" hidden>
+      <h3>Nenhuma vaga ainda</h3>
+      <p>Cole o texto de um anúncio de vaga e o Rumo organiza empresa, cargo e requisitos para você.</p>
+      <button class="btn" id="btnNova2">Adicionar a primeira vaga</button>
+    </div>
+    <div class="board-scroll"><div class="board" id="board"></div></div>
+  </section>
+
+  <!-- PERFIL -->
+  <section class="view" id="v-perfil">
+    <div class="view-head">
+      <div><h2>Meu perfil</h2><p>É com base nisso que o Rumo calcula a compatibilidade e monta a entrevista. Nada é inventado além do que estiver aqui.</p></div>
+    </div>
+    <div class="panel">
+      <div class="grid2">
+        <div><label class="f" for="pNome">Nome</label><input class="t" id="pNome"></div>
+        <div><label class="f" for="pObj">Objetivo <small>(ex: estágio em desenvolvimento)</small></label><input class="t" id="pObj"></div>
+      </div>
+      <label class="f" for="pForm">Formação</label><textarea class="t" id="pForm" rows="2"></textarea>
+      <label class="f" for="pExp">Experiências <small>(uma por linha)</small></label><textarea class="t" id="pExp" rows="4"></textarea>
+      <label class="f" for="pHab">Habilidades <small>(separadas por vírgula)</small></label><textarea class="t" id="pHab" rows="2"></textarea>
+      <label class="f" for="pProj">Projetos <small>(um por linha)</small></label><textarea class="t" id="pProj" rows="4"></textarea>
+      <div class="row" style="margin-top:14px"><button class="btn" id="btnSalvarPerfil">Salvar perfil</button><span class="note" id="perfilStatus"></span></div>
+    </div>
+  </section>
+
+  <!-- ENTREVISTA -->
+  <section class="view" id="v-entrevista">
+    <div class="view-head">
+      <div><h2>Simular entrevista</h2><p>Escolha uma vaga. A IA faz uma pergunta por vez e comenta cada resposta.</p></div>
+    </div>
+    <div class="chat-layout">
+      <div class="panel">
+        <label class="f" for="selVaga" style="margin-top:0">Vaga</label>
+        <select class="t" id="selVaga"></select>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="btnIniciar">Começar entrevista</button>
+        </div>
+        <p class="note" style="margin-top:12px">Dica: responda como responderia de verdade, com exemplos dos seus projetos e experiências.</p>
+      </div>
+      <div class="panel chat">
+        <div class="msgs" id="msgs"><p class="note">Escolha uma vaga e clique em "Começar entrevista".</p></div>
+        <div class="composer">
+          <textarea class="t" id="resp" placeholder="Escreva sua resposta…" disabled></textarea>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="btn" id="btnEnviar" disabled>Enviar</button>
+            <button class="btn ghost small" id="btnParar" hidden>Parar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL -->
+  <section class="view" id="v-painel">
+    <div class="view-head"><div><h2>Painel</h2><p>Como está a sua busca até agora.</p></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="dash2">
+      <div class="panel">
+        <h3 style="font-family:var(--body);font-size:15px;font-weight:600">Habilidades mais pedidas nas suas vagas</h3>
+        <div id="skills"></div>
+        <div class="legend"><span><i style="background:var(--good)"></i>Já está no seu perfil</span><span><i style="background:var(--blue)"></i>Ainda não está</span></div>
+      </div>
+      <div class="panel">
+        <h3 style="font-family:var(--body);font-size:15px;font-weight:600">Próximas entrevistas</h3>
+        <ul class="up" id="upcoming"></ul>
+        <div id="study"></div>
+      </div>
+    </div>
+    <div class="panel ml-card">
+      <h3>Previsão de chance de entrevista <span class="note">(Regressão Logística treinada no seu histórico)</span></h3>
+      <div id="mlBox"></div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- modal nova vaga -->
+<div class="sheet modal" id="mNova" role="dialog" aria-modal="true" aria-labelledby="mNovaT">
+  <div class="sheet-head"><h2 id="mNovaT">Adicionar vaga</h2><button class="x" data-close aria-label="Fechar">×</button></div>
+  <div id="stepCola">
+    <label class="f" for="txtVaga">Cole o texto completo do anúncio</label>
+    <textarea class="t" id="txtVaga" rows="9" placeholder="Ex: Estágio em Desenvolvimento — Empresa X. Modelo híbrido em São Paulo. Requisitos: cursando ADS, Python, SQL, Git…"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="btnAnalisar">Analisar vaga</button>
+      <button class="btn ghost" id="btnManual">Preencher manualmente</button>
+    </div>
+    <div class="err" id="errNova"></div>
+  </div>
+  <div id="stepConf" hidden>
+    <p class="note">Confira o que foi entendido e corrija se precisar.</p>
+    <div class="grid2">
+      <div><label class="f" for="cEmp">Empresa</label><input class="t" id="cEmp"></div>
+      <div><label class="f" for="cCargo">Cargo</label><input class="t" id="cCargo"></div>
+      <div><label class="f" for="cMod">Modelo de trabalho</label>
+        <select class="t" id="cMod"><option>presencial</option><option>híbrido</option><option>remoto</option><option>não informado</option></select></div>
+      <div><label class="f" for="cLocal">Local</label><input class="t" id="cLocal"></div>
+    </div>
+    <label class="f" for="cTec">Requisitos técnicos <small>(separados por vírgula)</small></label><textarea class="t" id="cTec" rows="2"></textarea>
+    <label class="f" for="cCom">Requisitos comportamentais <small>(separados por vírgula)</small></label><textarea class="t" id="cCom" rows="2"></textarea>
+    <div class="row" style="margin-top:14px"><button class="btn" id="btnSalvarVaga">Salvar vaga</button><button class="btn ghost" id="btnVoltar">Voltar</button></div>
+  </div>
+</div>
+
+<!-- drawer detalhe -->
+<div class="sheet drawer" id="dVaga" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
